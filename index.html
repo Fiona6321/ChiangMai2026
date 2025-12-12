@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 清邁六天五夜深度之旅</title>
+    <style>
+        :root {
+            --primary-color: #2c5f2d; /* 森林綠 */
+            --accent-color: #e8a87c; /* 泰式奶茶色 */
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-color: #333;
+            --timeline-line-color: #dcdcdc;
+            --active-tab-bg: #ffffff;
+            --active-tab-text: #2c5f2d;
+            --hotel-accent: #3498db; /* 住宿資訊專用藍色 */
+            --notes-accent: #f39c12; /* 注意事項專用黃色 */
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            padding-bottom: 40px;
+            overflow-x: hidden;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            text-align: center;
+            padding: 1.5rem 1rem 0 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        header h1 { margin: 0; font-size: 1.4rem; letter-spacing: 1px; }
+        header p { margin: 5px 0 15px; opacity: 0.9; font-size: 0.85rem; font-weight: 300; }
+
+        /* Navigation Tabs */
+        .nav-tabs {
+            display: flex;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            gap: 10px;
+            padding-bottom: 0;
+            scrollbar-width: none;
+        }
+        .nav-tabs::-webkit-scrollbar { display: none; }
+
+        .tab-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: rgba(255,255,255,0.8);
+            padding: 10px 20px;
+            border-radius: 10px 10px 0 0;
+            white-space: nowrap;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .tab-btn.active {
+            background: var(--active-tab-bg);
+            color: var(--active-tab-text);
+            transform: translateY(1px);
+            opacity: 1;
+        }
+        
+        /* 封面圖片樣式 */
+        .hero-image-container {
+            width: 100%;
+            max-height: 350px;
+            overflow: hidden;
+            background-color: #ccc;
+        }
+        
+        .hero-image {
+            width: 100%;
+            height: auto;
+            object-fit: cover;
+            display: block;
+            min-height: 200px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 0 15px;
+            min-height: 60vh;
+        }
+
+        /* Day View Transition */
+        .day-section {
+            display: none;
+            animation: fadeIn 0.4s ease-in-out;
+            padding-bottom: 20px;
+        }
+
+        .day-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .day-header {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 25px;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 15px;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .day-header h2 {
+            margin: 0 0 5px 0;
+            color: var(--primary-color);
+            font-size: 1.5rem;
+        }
+
+        .day-header span {
+            color: #666;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        /* Timeline Styles */
+        .timeline {
+            position: relative;
+            border-left: 3px solid var(--timeline-line-color);
+            margin-left: 15px;
+            padding-left: 25px;
+            padding-bottom: 20px;
+        }
+
+        .event-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.04);
+            cursor: pointer;
+            transition: all 0.25s ease;
+            position: relative;
+            border: 1px solid rgba(0,0,0,0.03);
+        }
+
+        .event-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+            border-color: var(--accent-color);
+        }
+
+        .event-card::before {
+            content: '';
+            position: absolute;
+            left: -33px;
+            top: 22px;
+            width: 14px;
+            height: 14px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            border: 3px solid #fff;
+            box-shadow: 0 0 0 1px var(--timeline-line-color);
+        }
+
+        /* Dot Colors (Same as before) */
+        .event-card[data-type="交通"]::before { background-color: #95a5a6; }
+        .event-card[data-type="交通/換匯"]::before { background-color: #3498db; }
+        .event-card[data-type="美食"]::before { background-color: #e74c3c; }
+        .event-card[data-type="咖啡"]::before { background-color: #d35400; }
+        .event-card[data-type="咖啡/景點"]::before { background-color: #d35400; }
+        .event-card[data-type="住宿"]::before { background-color: #34495e; }
+        .event-card[data-type="購物"]::before { background-color: #9b59b6; }
+        .event-card[data-type="按摩"]::before { background-color: #e8a87c; }
+        .event-card[data-type="市集"]::before { background-color: #f39c12; }
+        .event-card[data-type="甜點"]::before { background-color: #fdcb6e; }
+        .event-card[data-type="景點"]::before { background-color: #2ecc71; } /* Added color for pure '景點' */
+
+
+        .time {
+            font-weight: 700;
+            color: var(--accent-color);
+            font-size: 0.9rem;
+            display: block;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .place-name {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #2c3e50;
+        }
+
+        .tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #f0f2f5;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            color: #666;
+            font-weight: 600;
+        }
+        
+        .click-hint {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #ccc;
+            font-size: 1.2rem;
+        }
+
+        /* Navigation Buttons (Timeline - Kept for compatibility) */
+        .page-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .nav-btn {
+            padding: 12px 24px;
+            background-color: white;
+            border: 1px solid var(--primary-color);
+            color: var(--primary-color);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .nav-btn:hover {
+            background-color: #f0f8f0;
+        }
+
+        .nav-btn.primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .nav-btn.primary:hover {
+            background-color: #1e4220;
+        }
+
+        /* Hotel Info Specific Styles */
+        .hotel-info-section, .notes-expenses-section {
+            padding: 20px;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .hotel-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .hotel-header h2 {
+            color: var(--hotel-accent);
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+        
+        /* Notes/Expenses Section Styles */
+        .notes-expenses-section {
+            border: 2px solid var(--notes-accent);
+        }
+
+        .notes-expenses-section h2 {
+            color: var(--notes-accent);
+            text-align: center;
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 3px double var(--notes-accent);
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 8px;
+            margin-top: 30px;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .sub-title {
+            font-size: 1.1rem;
+            color: var(--notes-accent);
+            margin-top: 20px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .info-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .info-list li {
+            background: #fffbef; /* Light yellow background for notes */
+            border-left: 4px solid var(--notes-accent);
+            padding: 10px 15px;
+            margin-bottom: 8px;
+            border-radius: 4px;
+            font-size: 0.95rem;
+        }
+        /* Style for the AI section list */
+        .info-list.ai-info-list {
+            border-left-color: var(--hotel-accent); /* Use blue accent */
+            background: #e8f7fd; /* Light blue background */
+        }
+        .info-list.ai-info-list li {
+             border-left-color: var(--hotel-accent); /* Use blue accent for item border */
+             background: #f0faff; /* Lighter blue for items */
+        }
+        
+        .expense-item {
+            display: flex;
+            justify-content: space-between;
+            background: #f0f7f0; /* Light green background for expenses */
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .expense-item strong {
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+        
+        .expense-value {
+            font-weight: 600;
+            color: #c0392b; /* Reddish color for expense values */
+        }
+        
+        .expense-item ul {
+            list-style: disc;
+            margin-top: 5px;
+            margin-left: 20px;
+            color: #555;
+            font-size: 0.9rem;
+        }
+        
+        /* Hotel Specific Styles (Reused from previous) */
+        .hotel-header p {
+            font-size: 1.1rem;
+            color: #777;
+            margin: 0;
+            font-weight: 500;
+        }
+
+        .highlight-list, .notes-list {
+            list-style: none;
+            padding: 0;
+            margin-top: 15px;
+        }
+        
+        .highlight-list li, .notes-list li {
+            background: #f8f8f8;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: flex-start;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .notes-list li {
+            border-left: 4px solid #f39c12; /* Warning color */
+        }
+
+        .list-icon {
+            font-size: 1.5rem;
+            margin-right: 12px;
+            color: var(--primary-color);
+            flex-shrink: 0;
+        }
+        
+        .notes-list .list-icon {
+            color: #f39c12;
+        }
+
+        /* Image Gallery (Reused from previous) */
+        .image-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .image-gallery img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        /* Modal Styles (Same as before) */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(3px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 0;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 85vh;
+            overflow-y: auto;
+            position: relative;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            background: var(--primary-color);
+            color: white;
+            padding: 20px 25px;
+            border-radius: 16px 16px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            font-size: 1.3rem;
+            padding-right: 20px;
+            line-height: 1.4;
+        }
+
+        .close-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+            flex-shrink: 0;
+        }
+
+        .modal-body {
+            padding: 25px;
+        }
+
+        .info-section {
+            margin-bottom: 25px;
+        }
+
+        .info-section h4 {
+            margin: 0 0 12px 0;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+        }
+
+        .info-section p { margin: 0; color: #555; line-height: 1.7; }
+        /* Added styles for lists in modal content */
+        .info-section ul { padding-left: 20px; margin: 15px 0 0 0; list-style-type: none; }
+        .info-section li { margin-bottom: 12px; color: #555; background: #f9f9f9; padding: 10px; border-radius: 8px; border-left: 3px solid var(--accent-color); }
+        .info-section li a { color: var(--primary-color); font-weight: 600; text-decoration: none; }
+        .info-section li a:hover { text-decoration: underline; }
+        /* End Added styles */
+        .info-section li strong { color: #333; }
+
+        @media (max-width: 600px) {
+            .nav-tabs { padding-left: 10px; padding-right: 10px; }
+            .event-card::before { left: -25px; } /* Adjust dot position on mobile */
+            .timeline { margin-left: 10px; padding-left: 20px; }
+            .nav-btn { padding: 10px 15px; font-size: 0.9rem; }
+            .modal-content { max-width: 95%; margin: 10px; }
+            .expense-item { flex-direction: column; align-items: flex-start; }
+            .expense-value { margin-top: 5px; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>2026 清邁六天深度旅</h1>
+    <p>NORN Nimman 13 Boutique Hotel</p>
+    <div class="nav-tabs" id="nav-tabs">
+        <!-- Tabs injected by JS -->
+    </div>
+</header>
+
+<!-- 新增封面圖片區域 
+<div class="hero-image-container">
+    <img src="https://drive.google.com/file/d/1IQLg0XXViA6CSBFAL5-hgPReh9T6VcaI/view?usp=sharing" 
+         class="hero-image"
+         onerror="this.onerror=null;this.src='https://placehold.co/800x450/2c5f2d/ffffff?text=飯店外觀圖載入失敗';">
+</div>-->
+
+<div class="container" id="timeline-container">
+    <!-- Day views injected by JS -->
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="infoModal" onclick="closeModal(event)">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <div class="modal-header">
+            <h2 id="m-title">景點名稱</h2>
+            <button class="close-btn" onclick="closeModalDirect()">&times;</button>
+        </div>
+        <div class="modal-body" id="m-body">
+            <!-- Content -->
+        </div>
+    </div>
+</div>
+
+<script>
+    const itineraryData = [
+        {
+            dayShort: "Day 1",
+            dayFull: "第 1 天 (1/13 週二)",
+            theme: "抵達與宵夜",
+            events: [
+                { time: "22:10", name: "抵達清邁國際機場", type: "交通" },
+                { time: "22:59", name: "NORN Nimman 13 Hotel", type: "住宿", highlights: "抵達飯店辦理入住，準備休息。", food: [] },
+                { 
+                    time: "23:27", 
+                    name: "Suki Changphuak (昌卜克門 泰式壽喜燒)", 
+                    type: "美食",
+                    highlights: "位於北門（昌卜克門）夜市的傳奇攤位，連續多年獲得米其林必比登推薦。特色是獨門的紅腐乳沾醬，雖然旁邊鳳飛飛豬腳飯很有名，但这家人氣同樣爆棚。",
+                    food: ["<b>乾炒豬肉/牛肉壽喜燒 (Suki Haeng)</b>：必點招牌！充滿鍋氣，冬粉吸滿醬汁，搭配鮮嫩醃肉與獨特沾醬。", "<b>湯壽喜燒 (Suki Nam)</b>：喜歡喝熱湯的選擇，湯頭清甜。"]
+                }
+            ]
+        },
+        {
+            dayShort: "Day 2",
+            dayFull: "第 2 天 (1/14 週三)",
+            theme: "古城、市場與寺廟",
+            events: [
+                { 
+                    time: "09:29", name: "從飯店出發 & 換匯 (Mr. Pierre)", type: "交通/換匯",
+                    highlights: "從飯店出發，前往古城區著名的 mr.pierre money exchange 進行換匯。這家匯率通常相當不錯。預計停留 30 分鐘。<br>請備好台幣/美金，在泰國換比較划算"
+                },
+                { 
+                    time: "10:07", name: "Akha Ama Phrasingh", type: "咖啡",
+                    highlights: "清邁本土最知名的精品咖啡品牌之一，使用泰北山區 Akha 族種植的永續咖啡豆。這家分店位於帕邢寺旁，裝潢風格結合現代與泰北元素。",
+                    food: ["<b>Manee Mana</b>：招牌特調，濃縮咖啡加入橘皮，頂部鋪上奶泡。", "<b>Hot Latte</b>：經典選擇，能喝出豆子的堅果與巧克力香氣。"]
+                },
+                { 
+                    time: "10:30", name: "Wat Phra Singh (帕那寺)", type: "景點"
+                    // 沒有 highlights 或 food
+                },
+                { 
+                    time: "11:44", name: "CHUM Northern Kitchen", type: "美食",
+                    highlights: "位於古城內的精緻泰北料理餐廳，環境舒適，適合想嘗試正宗泰北菜但又怕路邊攤衛生問題的旅客。",
+                    food: ["<b>泰北咖哩豬肉 (Gaeng Hung Lay)</b>：燉得軟嫩入味，帶有薑絲與羅望子酸甜口感。", "<b>泰北拼盤 (Northern Appetizer Set)</b>：一次吃到炸豬皮、泰北香腸、青辣椒醬。"]
+                },
+                { 
+                    time: "12:54", name: "Warorot Market (瓦洛洛市場)", type: "購物",
+                    highlights: "清邁最老的傳統市場，充滿在地生活氣息。這裡是購買伴手禮（乾貨、香料）的最佳地點，價格通常比夜市便宜。",
+                    food: ["炸豬皮 (Cap Moo)", "泰北香腸 (Sai Oua)", "龍眼乾、芒果乾"]
+                },
+                { 
+                    time: "15:30", name: "Lavender Toksen Massage", type: "按摩",
+                    highlights: "專精於泰北傳統的 <b>Tok Sen (敲筋)</b> 療法，使用木槌輕敲沿著能量線的木樁，聲音療癒且能深層放鬆肌肉。"
+                },
+                { 
+                    time: "17:15", name: "Tha Phae Gate (清邁古城塔佩門)", type: "景點",
+                    highlights: "保存完善的城門，其歷史可追溯至遠古時期，是眾多社區活動的舉辦場地。"
+                },
+                { 
+                    time: "18:00", name: "Wat Chedi Luang (柴迪隆寺)", type: "景點",
+                    highlights: "巨大的蘭納風格佛塔遺跡，雖然曾在地震中受損，但依然宏偉壯觀。這裡曾經供奉過玉佛（現存於曼谷）。"
+                },
+                { 
+                    time: "18:37", name: "Chiang Mai Gate Market (清邁門市場)", type: "美食",
+                    highlights: "古城南門的夜間美食聚集地，以便宜美味的街頭小吃為主。",
+                    food: ["<b>阿姨果汁冰沙 (Pa Nok Smoothies)</b>：料多實在。", "<b>芒果糯米飯</b>：這裡有幾攤非常新鮮且價格實惠。"]
+                }
+            ]
+        },
+        {
+            dayShort: "Day 3",
+            dayFull: "第 3 天 (1/15 週四)",
+            theme: "藝術村與雙龍寺",
+            events: [
+                { 
+                    time: "09:00", name: "Magic Brew Coffee", type: "咖啡",
+                    highlights: "當地評價不錯的咖啡廳，也是鬧著玩推薦的泰奶，適合開啟一天行程。"
+                },
+                { 
+                    time: "10:20", name: "Khao Soi Maesai (美賽咖哩雞腿麵)", type: "美食",
+                    highlights: "米其林必比登推薦，許多當地人心中第一名的泰北金麵（Khao Soi）。湯頭濃郁略帶辛辣，價格非常親民。",
+                    food: ["<b>咖哩雞腿麵 (Khao Soi Gai)</b>：雞腿燉至骨肉分離，搭配酥脆炸麵條與酸菜。", "<b>豬肉沙嗲</b>：搭配吐司與花生醬，完美的配菜。"]
+                },
+                { 
+                    time: "11:10", name: "Baan Kang Wat (藝術村)", type: "景點",
+                    highlights: "由藝術家共建的聚落，包含半露天劇場、手作工坊、雜貨店與咖啡廳。建築融合了紅磚與木造結構，綠意盎然，非常適合拍照。"
+                },
+                { 
+                    time: "", 
+                    name: "GRAPH Baankangwat", 
+                    type: "咖啡",
+                    highlights: "GRAPH 是清邁著名的創意咖啡品牌，以強烈的視覺風格和獨特的 Nitro Cold Brew（氮氣冷萃）聞名。",
+                    food: ["<b>Monochrome</b>：活性碳香草拿鐵，黑白分層視覺效果強烈。", "<b>Magma</b>：酪梨搭配濃縮咖啡，口感綿密獨特。"]
+                },
+                { 
+                    time: "13:00", name: "One Nimman (尼曼一號)", type: "景點",
+                    highlights: "紅磚歐式建築群，結合了時尚品牌、選物店與高品質的美食廣場。晚間中庭常有免費的搖擺舞（Swing Dance）或現場音樂活動。"
+                },
+                { 
+                    time: "11:00", 
+                    name: "清邁大學(長青組的替代方案)", 
+                    type: "景點",
+                    highlights: "泰國頂尖學府之一，校園廣闊，綠化良好。校內有著名的 <b>Ang Kaew 水庫</b>（อ่างแก้ว），湖光山色，是當地人散步和拍照的熱門地點。建議可租借校園電動車遊覽。",
+                    food: ["<b>學生餐廳 (Kao Mai Lanna)</b>：位於主校區，提供價格實惠的泰式料理和國際美食，深受學生喜愛。", "<b>大學門口夜市 (Suthep Road)</b>：傍晚開始熱鬧，路邊攤有許多在地小吃和飲品店。"]
+                },
+                { 
+                    time: "14:20", name: "Wat Umong (悟孟寺)", type: "景點",
+                    highlights: '充滿神祕感的「隧道寺廟」，佛像供奉在古老的磚砌隧道中。寺院環境被森林包圍，非常清幽，適合冥想。' 
+                },
+                { 
+                    time: "17:15", name: "Wat Phra That Doi Suthep (雙龍寺)", type: "景點",
+                    highlights: "清邁地標，金光閃閃的舍利塔極為壯觀。位於山上，可俯瞰整個清邁市景。黃昏時段前往可同時欣賞日落與夜景。"
+                },
+                { 
+                    time: "18:48", name: "Nara Thai Cuisine", type: "美食",
+                    highlights: "來自曼谷的知名精緻泰菜品牌，環境優雅奢華，口味調整得比較溫和精緻，適合宴請或享受舒適晚餐。",
+                    food: ["<b>泰式船麵</b>：湯頭濃郁。", "<b>黃咖哩軟殼蟹</b>：下飯神器。"]
+                },
+                 { 
+                    time: "20:00", name: "Chanya Massage", type: "按摩",
+                    highlights: "尼曼區評價極高的傳統泰式按摩。"
+                }
+            ]
+        },
+        {
+            dayShort: "Day 4",
+            dayFull: "第 4 天 (1/16 週五)",
+            theme: "一日遠行：清萊與溫泉",
+            events: [
+                { time: "07:00", name: "出發 (往清萊方向)", type: "交通"
+                },
+                { 
+                    time: "08:30", name: "Chiang Rai Hot Spring (清萊溫泉)", type: "景點",
+                    highlights: "往清萊途中的中繼站。雖然主要是休息站性質，但有天然溫泉噴泉。可以在這裡買竹籃裝的雞蛋體驗溫泉煮蛋。"
+                },
+                { 
+                    time: "10:00", name: "YAYO FARM (Doi Chang)", type: "咖啡/景點",
+                    highlights: "<b>(行程調整：先上山)</b> 位於著名的 Doi Chang（象山）咖啡產區。這裡不只是咖啡廳，更是擁有絕佳山景的咖啡莊園，可以看見整片咖啡樹梯田。",
+                    food: ["<b>Doi Chang Specialty Coffee</b>：必喝產地直送的手沖咖啡。", "<b>澳洲堅果蛋糕 (Macadamia Cake)</b>：當地盛產澳洲堅果。"]
+                },
+                { 
+                    time: "13:30", name: "White Temple (白廟)", type: "景點",
+                    highlights: "<b>(行程調整：改至下午)</b> 藝術家許龍才（Chalermchai）的畢生傑作。純白的建築象徵佛陀的純潔，通往主殿的「奈何橋」設計寓意深刻。"
+                },
+                 { 
+                    time: "15:00", name: "Blue Temple (藍廟)", type: "景點",
+                    highlights: "以其令人驚豔的「寶石藍」為主色調，內部佛像是白色珍珠光澤，視覺衝擊力極強，充滿現代奇幻感。"
+                },
+                { 
+                    time: "19:25", name: "Tong Tem Toh", type: "美食",
+                    highlights: "尼曼區排隊名店，提供非常道地且種類繁多的泰北菜，庭院式座位氛圍輕鬆。",
+                    food: ["<b>烤豬頸肉 (Kor Moo Yang)</b>：炭火香氣十足。", "<b>泰北蟹膏醬 (Ong Pu)</b>：濃郁蟹膏搭配糯米飯，人間美味。", "<b>緬甸咖哩豬肉</b>：經典泰北味。"]
+                },
+                { 
+                    time: "20:30", name: "DN Wellness Massage", type: "按摩",
+                    highlights: "放鬆長途車程疲勞的優質選擇。"
+                }
+            ]
+        },
+        {
+            dayShort: "Day 5",
+            dayFull: "第 5 天 (1/17 週六)",
+            theme: "慢活市集與水療",
+            events: [
+                { 
+                    time: "09:00", 
+                    name: "長青組可參考一日遊行程 (替代方案)", 
+                    type: "景點",
+                    highlights: `
+                        如果不想在市區慢遊或前往清萊，可以參考以下這些更為輕鬆或經典的一日遊行程：
+                        <ul>
+                            <li><a href="https://www.klook.com/zh-TW/activity/384-doi-inthanon-national-park-chiang-mai/" target="_blank">茵他濃國家公園一日遊 (Klook)</a>：泰國最高峰，氣溫涼爽，有美麗的雙佛塔與國王皇后紀念塔。</li>
+                            <li><a href="https://www.kkday.com/zh-tw/product/32764-mae-kampong-village-private-day-tour-from-chiang-mai-thailand?pkg_oid=118829&cid=15925&adid=10101001&ud1=PMax06&ud2=Activity&ud3=sa&ud4=tw&ud5=22355021906&gad_source=1&gad_campaignid=22348659531&gbraid=0AAAAADZji1AmXg6Pd55sSHmnPlUHypagh&gclid=Cj0KCQjwl5jHBhDHARIsAB0YqjzJywtTNlggaaTAE0H4t6oLwok5sTynlWU_KOJvg3N3p1jwfCgmoaAv8CEALw_wcB" target="_blank">湄康蓬村包車一日遊 (KKday)</a>：泰北山區的寧靜小村，體驗山居生活和慢活步調。</li>
+                            <li><a href="https://www.kkday.com/zh-tw/product/153371-chiang-dao-cave-5-hill-tribe-villages-day-tour-chiang-mai-thailand?cid=15925&adid=10101001&ud1=PMax06&ud2=Activity&ud3=sa&ud4=tw&ud5=22355021906&gad_source=1&gad_campaignid=22348659531&gbraid=0AAAAADZji1AmXg6Pd55sSHmnPlUHypagh&gclid=Cj0KCQjwl5jHBhDHARIsAB0YqjzKMYFrXquOH73j-sPteDj7rORhnOLetB3dnpvKrFxzPg2qeTT07YYaAvLSEALw_wcB" target="_blank">清邁洞和5個山地部落村莊一日遊 (KKday)</a>：探索清道（Chiang Dao）地區的自然景觀與少數民族文化。</li>
+                            <li><a href="https://www.kkday.com/zh-tw/product/261863?srsltid=AfmBOoqnuShvDq5D1qRRKGY4IFehNr8YpQuljpG43Uz2UBTjSm08kwU" target="_blank">清邁自然交響曲半日遊 (KKday)</a>：適合半天體驗，結合了自然景觀和輕鬆活動。</li>
+                        </ul>
+                        <p>💡 點擊行程名稱即可在新視窗查看詳細內容。</p>
+                    `
+                },
+                { time: "09:30", name: "從飯店出發", type: "交通" },
+                { 
+                    time: "10:00", name: "Chamcha Market (雨樹市集)", type: "市集",
+                    highlights: `
+                        位於山甘烹（San Kamphaeng），每週末舉辦。市集在一片巨大的雨樹蔭下，販售高品質的手工藝品、藍染服飾與有機食物，氛圍極度Chill。
+
+                        <h4>🍽️ 市集美食推薦</h4>
+                        <ul>
+                            <li><b>Homhual Homemade Cake：</b>知名的手工烘焙攤位，推薦季節水果塔、Sourdough 麵包。</li>
+                            <li><b>有機沙拉與冷壓果汁：</b>販售在地農場直送的新鮮蔬果，推薦綜合莓果冰沙、羽衣甘藍沙拉。</li>
+                            <li><b>特色咖啡攤位：</b>常有獨立咖啡師設攤，提供手沖精品咖啡或獨門特調。</li>
+                            <li><b>泰式奶茶：</b>使用優質茶葉和煉乳的手工泰奶（可調整甜度）。</li>
+                        </ul>
+                    `
+                },
+                { 
+                    time: "11:10", name: "Forest Bake", type: "甜點",
+                    highlights: "森林系麵包店的始祖，像是一間森林裡的小木屋。擺盤極美，麵包與甜點像藝術品一樣陳列。",
+                    food: ["<b>可麗露 (Canelé)</b>：外脆內軟。", "<b>布朗尼 (Brownie)</b>：濃郁扎實。"]
+                },
+                { 
+                    time: "13:00", name: "MAYA Lifestyle Shopping Center", type: "購物",
+                    highlights: "尼曼區的地標百貨。必逛：B1 的超市與伴手禮區、3樓的文創區、頂樓的 Nimman Hill 觀景台。"
+                },
+                { 
+                    time: "16:00", name: "Oasis Spa (Nimman)", type: "按摩",
+                    highlights: "泰國貴婦級連鎖 SPA，尼曼分店是一棟紅色的歐式洋房，環境極其奢華隱密，服務細緻。推薦蘭納秘密 (Lanna Secrets)。"
+                },
+                { 
+                    time: "18:10", name: "GINGER FARM kitchen", type: "美食",
+                    highlights: "位於 One Nimman 內，米其林必比登推薦。主打「從產地到餐桌」的有機泰北料理，裝潢風格結合鄉村風與現代時尚。",
+                    food: ["<b>脆皮燒肉 (Crispy Pork Belly)</b>：皮脆肉嫩，搭配特製醬汁。", "<b>有機蔬菜沙拉</b>：使用自家農場蔬菜，非常鮮甜。"]
+                },
+                { 
+                    time: "19:30", name: "Wua Lai Walking Street (週六夜市)", type: "市集",
+                    highlights: "位於古城南門外的瓦萊路，這條路是傳統的「打銀街」。相比週日夜市，這裡有更多銀飾工藝品，規模稍小但同樣熱鬧，美食選擇極多。"
+                }
+            ]
+        },
+        {
+            dayShort: "Day 6",
+            dayFull: "第 6 天 (1/18 週日)",
+            theme: "準備返程",
+            events: [
+                { time: "09:00", name: "Check out & 出發", type: "交通" },
+                { time: "10:00", name: "抵達清邁國際機場", type: "交通" }
+            ]
+        }
+    ];
+
+    // 新增的住宿資訊
+    const accommodationInfo = {
+        dayShort: "住宿",
+        dayFull: "NORN Nimman 13 Boutique Hotel",
+        theme: "高級家庭房 (Superior Family)",
+        isHotel: true,
+        details: {
+            highlights: [
+                { icon: '✨', text: "<b>絕佳的地理位置：</b>位於尼曼區最精華的 13 巷，鬧中取靜。步行即可抵達 One Nimman、Maya百貨及眾多特色咖啡廳。" },
+                { icon: '🏠', text: "<b>家庭房空間規劃：</b>約 40 平方米，設有兩張加大雙人床（King Size + Queen Size），採日式高架木地板設計，提供足夠的活動空間和舒適度。" },
+                { icon: '🌿', text: "<b>獨特的蘭納設計：</b>飯店結合了泰北紅磚與現代工業風，中庭水道和枯山水造景充滿設計感，夜晚的霓虹燈光氛圍獨特。" },
+                { icon: '☕', text: "<b>豐富的早餐選項：</b>提供單點式套餐，包含泰式、西式等多樣化選擇，品質優於一般飯店的自助餐。" }
+            ],
+            notes: [
+                { icon: '🔔', text: "<b>隔音考量：</b>由於飯店設計為低樓層，部分靠近巷道的房間可能會聽到摩托車聲，建議可自備耳塞。" },
+                { icon: '🛁', text: "<b>浴室設計：</b>家庭房多為淋浴間，清邁的飯店普遍水壓比較小。" },
+            ],
+            images: [
+                'https://www.nornboutiquehotel.com/wp-content/uploads/2021/04/pnm-07553.jpg', 
+                'https://www.nornboutiquehotel.com/wp-content/uploads/2021/04/DSC0699.jpg', 
+                'https://www.nornboutiquehotel.com/wp-content/uploads/2021/04/Superior-Family-room_200318_0002-358x239.jpg', 
+                'https://www.nornboutiquehotel.com/wp-content/uploads/2021/04/Superior-Family-room_200318_0001-358x239.jpg',
+            ]
+        }
+    };
+
+    // 新增的注意事項/費用資訊
+    const notesExpensesInfo = {
+        dayShort: "費用/備註", // 顯示在頁籤上
+        dayFull: "🇹🇭 行前準備與預估費用明細",
+        theme: "包含必備物品、天氣資訊與費用估算",
+        isNotes: true, // 新的標籤
+        details: {
+            essentials: [
+                "個人藥品、暈車藥、腸胃藥",
+                "防蚊液、耳塞",
+                "頸枕（清萊車上舒適用品）"
+            ],
+            weather: [
+                "🌡️ 9點：約 18–22 °C (早晚溫差大，需帶外套)",
+                "☀️ 13點：約 26–30 °C (中午炎熱，注意防曬)",
+                "🌙 20點：約 17–21 °C (入夜涼爽，建議長袖)"
+            ],
+            aiAssistant: [
+                "<b>即時翻譯：</b>在與當地人溝通或閱讀泰文菜單時，可快速翻譯。",
+                "<b>貨幣換算：</b>隨時查詢最新的泰銖匯率，掌握消費金額。",
+                "<b>行程導覽：</b>查詢每個景點的歷史、開放時間和交通指引。",
+                "<b>旅遊資訊：</b>遇到緊急狀況或需要尋找最近的藥局、便利商店時，快速提問。",
+                "<b>美食推薦：</b>根據當前位置和個人口味，推薦附近的隱藏版美食。"
+            ],
+            expenses: {
+                accommodation: "THB 4675~4795/人",
+                transport: [
+                    "清萊包車：中文司機＋導遊 NTD 6050/車 (預付)",
+                    "接送機：NTD 1000/車 (預付)",
+                    "清邁市區四日：THB 900/人 (Grab或雙條車預算)"
+                ],
+                food: "三餐＋小吃＋咖啡 THB 5000/人",
+                other: "按摩 THB 250~800/小時, 購物，一日遊 (彈性預算)"
+            }
+        }
+    };
+
+
+    // 核心變更：將住宿與費用資訊 push 到行程數據的最後
+    itineraryData.push(accommodationInfo);
+    itineraryData.push(notesExpensesInfo);
+
+    let currentDayIndex = 0;
+
+    function renderApp() {
+        renderTabs();
+        renderAllDays();
+        // 預設切換到 Day 1 (索引 0)
+        switchDay(0, false); 
+    }
+
+    function renderTabs() {
+        const tabsContainer = document.getElementById('nav-tabs');
+        tabsContainer.innerHTML = itineraryData.map((day, index) => {
+            let tabName = day.dayShort;
+            if (day.isHotel) {
+                tabName = '住宿';
+            } else if (day.isNotes) {
+                tabName = '費用/備註';
+            }
+
+            return `
+                <button class="tab-btn ${index === currentDayIndex ? 'active' : ''}" 
+                        onclick="switchDay(${index})" 
+                        id="tab-${index}">
+                    ${tabName}
+                </button>
+            `;
+        }).join('');
+    }
+
+    function renderAllDays() {
+        const container = document.getElementById('timeline-container');
+        
+        container.innerHTML = itineraryData.map((dayData, index) => {
+            if (dayData.isNotes) {
+                // Render Notes/Expenses Section
+                const essentialsHtml = dayData.details.essentials.map(item => `
+                    <li>${item}</li>
+                `).join('');
+
+                const weatherHtml = dayData.details.weather.map(item => `
+                    <li>${item}</li>
+                `).join('');
+                
+                const transportHtml = dayData.details.expenses.transport.map(item => `
+                    <li>${item}</li>
+                `).join('');
+                
+                const aiAssistantHtml = dayData.details.aiAssistant.map(item => `
+                    <li class="ai-info-list">${item}</li>
+                `).join('');
+
+
+                return `
+                    <div class="day-section" id="day-${index}">
+                        <div class="notes-expenses-section">
+                            <h2>${dayData.dayFull}</h2>
+
+                            <!-- 注意事項 -->
+                            <h3 class="section-title">💡 注意事項</h3>
+                            <div class="sub-title">🎒 必備物品</div>
+                            <ul class="info-list">${essentialsHtml}</ul>
+                            
+                            <div class="sub-title">☀️ 天氣資訊 (1月)</div>
+                            <ul class="info-list">${weatherHtml}</ul>
+
+                            <!-- AI 助手：Gemini -->
+                            <div class="sub-title">🤖 AI 助手：Gemini</div>
+                            <ul class="info-list ai-info-list">
+                                <li style="font-weight: 700;">💡 <b>強烈建議下載或使用 Gemini 助手 App</b>，作為您的私人旅遊顧問。</li>
+                                ${aiAssistantHtml}
+                            </ul>
+
+                            <!-- 預估費用 -->
+                            <h3 class="section-title" style="margin-top: 40px;">💰 預估費用 (每人/每車)</h3>
+                            
+                            <div class="expense-item">
+                                <strong>住宿 (6天5夜)</strong>
+                                <span class="expense-value">${dayData.details.expenses.accommodation}</span>
+                            </div>
+
+                            <div class="expense-item">
+                                <strong>餐食 (含小吃/咖啡)</strong>
+                                <span class="expense-value">${dayData.details.expenses.food}</span>
+                            </div>
+                            
+                            <div class="expense-item">
+                                <strong>交通預算</strong>
+                                <ul>${transportHtml}</ul>
+                            </div>
+
+                            <div class="expense-item">
+                                <strong>其他 (彈性費用)</strong>
+                                <span class="expense-value">${dayData.details.expenses.other}</span>
+                            </div>
+
+                        </div>
+                    </div>
+                `;
+            } else if (dayData.isHotel) {
+                // Render Hotel Info Section (Same as previous)
+                const highlightsHtml = dayData.details.highlights.map(h => `
+                    <li><span class="list-icon">${h.icon}</span><div>${h.text}</div></li>
+                `).join('');
+
+                const notesHtml = dayData.details.notes.map(n => `
+                    <li><span class="list-icon">${n.icon}</span><div>${n.text}</div></li>
+                `).join('');
+
+                const imagesHtml = dayData.details.images.map(imgUrl => `
+                    <img src="${imgUrl}" alt="飯店圖片" onerror="this.onerror=null;this.src='https://placehold.co/150x100/f0f9ff/000000?text=圖載入失敗';">
+                `).join('');
+
+
+                return `
+                    <div class="day-section" id="day-${index}">
+                        <div class="hotel-info-section">
+                            <div class="hotel-header">
+                                <h2>${dayData.dayFull}</h2>
+                                <p>${dayData.theme}</p>
+                            </div>
+                            
+                            <h3 class="section-title">✨ 亮點特色</h3>
+                            <ul class="highlight-list">${highlightsHtml}</ul>
+
+                            <h3 class="section-title">⚠️ 注意事項</h3>
+                            <ul class="notes-list">${notesHtml}</ul>
+
+                            <h3 class="section-title">📸 飯店環境一覽</h3>
+                            <div class="image-gallery">${imagesHtml}</div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                // Render Day Timeline
+                const eventsHtml = dayData.events.map(evt => {
+                    const hasDetails = evt.highlights || (evt.food && evt.food.length > 0);
+                    const clickAttr = hasDetails ? `onclick="showDetails(${index}, '${evt.time}')"` : '';
+                    const clickHint = hasDetails ? '<span class="click-hint">&rsaquo;</span>' : '';
+                    const cursorStyle = hasDetails ? '' : 'style="cursor: default;"';
+                    
+                    return `
+                    <div class="event-card" ${clickAttr} data-type="${evt.type}" ${cursorStyle}>
+                        <span class="time">${evt.time}</span>
+                        <div class="place-name">${evt.name}</div>
+                        <div class="tags"><span class="tag">${evt.type}</span></div>
+                        ${clickHint}
+                    </div>
+                    `;
+                }).join('');
+
+                // Navigation Buttons Logic
+                const nextIndex = index + 1;
+                const prevIndex = index - 1;
+                
+                let navButtonsHtml = '';
+                
+                // Next button: Only visible for Day 1-5 (index 0-4)
+                if (nextIndex < itineraryData.length && !itineraryData[nextIndex].isHotel && !itineraryData[nextIndex].isNotes) {
+                    const nextDay = itineraryData[nextIndex];
+                    navButtonsHtml += `<button class="nav-btn primary" onclick="switchDay(${nextIndex})">後一日：${nextDay.dayShort} &rarr;</button>`;
+                } else if (index === 5) {
+                    // Day 6 (index 5) navigation to Accommodation
+                    navButtonsHtml += `<button class="nav-btn primary" onclick="switchDay(6)">住宿 &rarr;</button>`;
+                }
+                
+                // Back button: Only visible for Day 2-6 (index 1-5)
+                const prevBtnHtml = prevIndex >= 0 ? 
+                    `<button class="nav-btn" onclick="switchDay(${prevIndex})">&larr; 前一日</button>` : 
+                    '<div></div>'; 
+
+                // Handle navigation for Hotel/Notes tabs
+                let finalNav;
+                if (dayData.isHotel) {
+                    // From Accommodation back to Day 6, or forward to Notes
+                    finalNav = `<button class="nav-btn" onclick="switchDay(5)">&larr; Day 6</button><button class="nav-btn primary" onclick="switchDay(7)">費用/備註 &rarr;</button>`;
+                } else if (dayData.isNotes) {
+                    // From Notes back to Accommodation
+                    finalNav = `<button class="nav-btn" onclick="switchDay(6)">&larr; 住宿</button><div></div>`;
+                } else {
+                    // Day 1-6 timeline navigation
+                    finalNav = prevBtnHtml + navButtonsHtml;
+                }
+
+                return `
+                    <div class="day-section" id="day-${index}">
+                        <div class="day-header">
+                            <h2>${dayData.dayFull}</h2>
+                            <span>${dayData.theme}</span>
+                        </div>
+                        <div class="timeline">
+                            ${eventsHtml}
+                        </div>
+                        <div class="page-nav">
+                            ${finalNav}
+                        </div>
+                    </div>
+                `;
+            }
+        }).join('');
+    }
+
+    function switchDay(index) {
+        // Update Tabs
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        const activeTab = document.getElementById(`tab-${index}`);
+        if(activeTab) {
+            activeTab.classList.add('active');
+            activeTab.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
+
+        // Update Content
+        document.querySelectorAll('.day-section').forEach(section => section.classList.remove('active'));
+        const targetSection = document.getElementById(`day-${index}`);
+        if(targetSection) {
+            targetSection.classList.add('active');
+        }
+        
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        
+        currentDayIndex = index;
+    }
+
+    // Modal Functions (Same as previous, with updated list styling for links)
+    function showDetails(dayIndex, time) {
+        const event = itineraryData[dayIndex].events.find(e => e.time === time);
+        
+        const hasDetails = event.highlights || (event.food && event.food.length > 0);
+        if (!event || !hasDetails) return;
+
+        const title = document.getElementById('m-title');
+        const body = document.getElementById('m-body');
+        
+        title.innerText = event.name;
+        
+        let contentHtml = '';
+        if (event.highlights) {
+            // Note: We need to use innerHTML here because highlights now contains h4 and ul tags
+            contentHtml += `<div class="info-section"><h4>✨ 特色亮點</h4><p style="margin-bottom: 20px;">${event.highlights}</p></div>`;
+        }
+        if (event.food && event.food.length > 0) {
+            const foodList = event.food.map(f => `<li>${f}</li>`).join('');
+            contentHtml += `<div class="info-section"><h4>🍽️ 推薦餐飲</h4><ul>${foodList}</ul></div>`;
+        }
+
+        body.innerHTML = contentHtml;
+        const modal = document.getElementById('infoModal');
+        modal.style.display = 'flex';
+        void modal.offsetWidth;
+        modal.classList.add('active');
+    }
+
+    function closeModal(e) {
+        if (e.target.id === 'infoModal') closeModalDirect();
+    }
+
+    function closeModalDirect() {
+        const modal = document.getElementById('infoModal');
+        modal.classList.remove('active');
+        setTimeout(() => { modal.style.display = 'none'; }, 300);
+    }
+
+    // Init
+    renderApp();
+
+</script>
+
+</body>
+</html>
